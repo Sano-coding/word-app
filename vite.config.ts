@@ -14,5 +14,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // .env がなくても動き、テストから本番の Supabase につながらないようにダミーの値を使う
+    env: {
+      VITE_SUPABASE_URL: 'http://localhost:54321',
+      VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+    },
   },
 })
