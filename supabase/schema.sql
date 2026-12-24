@@ -518,3 +518,101 @@ create policy "friendships_update_recipient" on public.friendships
 revoke insert, update on public.friendships from public, anon, authenticated;
 grant insert (requester_id, recipient_id) on public.friendships to authenticated;
 grant update (status, responded_at) on public.friendships to authenticated;
+
+-- 2026-12-24: 週間フレンドランキング用。単語を「初めて覚えた」日時を、単語ごとに1行だけ残す。
+-- 設計の背景は docs/adr/0002-weekly-friend-ranking.md を参照。
+
+create table public.word_memorized_events (
+  -- words への外部キーは付けない（単語を消しても、覚えた実績は残すため）
+  word_id uuid primary key,
+  account_id uuid not null references public.profiles (id) on delete cascade,
+  -- null = 記録を始める前、または移行データで、覚えた日時が分からない（集計しない）
+  memorized_at timestamptz
+);
+
+create index word_memorized_events_account_idx
+  on public.word_memorized_events (account_id, memorized_at);
+
+-- ポリシーを1つも作らない = 画面からは全操作を拒否する。
+-- 書き込みはトリガー、読み取りは下の関数だけが行う。
+alter table public.word_memorized_events enable row level security;
+revoke all on public.word_memorized_events from public, anon, authenticated;
+
+create function public.record_word_memorized()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.word_memorized_events (word_id, account_id, memorized_at)
+  select new.id, t.account_id,
+         -- 最初から「覚えた」で追加された単語（旧データの移行）は、日時不明として扱う
+         case when tg_op = 'UPDATE' then now() end
+  from public.tanchous t
+  where t.id = new.tanchou_id
+  on conflict (word_id) do nothing;
+  return new;
+end;
+$$;
+
+revoke execute on function public.record_word_memorized() from public, anon, authenticated;
+
+create trigger words_memorized_insert_trigger
+after insert on public.words
+for each row when (new.mastery_level = 'memorized')
+execute function public.record_word_memorized();
+
+create trigger words_memorized_update_trigger
+after update on public.words
+for each row when (
+  new.mastery_level = 'memorized' and old.mastery_level is distinct from 'memorized'
+)
+execute function public.record_word_memorized();
+
+-- すでに「覚えた」単語は、日時不明として登録する（覚え直しを新規に数えないため）
+insert into public.word_memorized_events (word_id, account_id, memorized_at)
+select w.id, t.account_id, null
+from public.words w
+join public.tanchous t on t.id = w.tanchou_id
+where w.mastery_level = 'memorized'
+on conflict (word_id) do nothing;
+
+-- 自分と、公開設定がONの承認済みフレンドの「今週新しく覚えた数」を返す。
+-- ユーザーIDは引数で受け取らない。週は日本時間の月曜0時から。
+create function public.get_weekly_ranking()
+returns table (
+  user_id uuid,
+  nickname text,
+  icon_type text,
+  icon_value text,
+  new_word_count integer,
+  is_me boolean
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with members as (
+    select auth.uid() as id where auth.uid() is not null
+    union
+    select case when f.requester_id = auth.uid() then f.recipient_id else f.requester_id end
+    from public.friendships f
+    where f.status = 'accepted' and auth.uid() in (f.requester_id, f.recipient_id)
+  )
+  select p.id, p.nickname, p.icon_type, p.icon_value,
+         count(e.word_id)::integer,
+         p.id = auth.uid()
+  from members m
+  join public.profiles p on p.id = m.id
+  left join public.word_memorized_events e
+    on e.account_id = p.id
+   and e.memorized_at >= date_trunc('week', now() at time zone 'Asia/Tokyo') at time zone 'Asia/Tokyo'
+  where p.id = auth.uid() or p.dashboard_public
+  group by p.id
+  order by 5 desc, p.nickname
+$$;
+
+revoke execute on function public.get_weekly_ranking() from public, anon;
+grant execute on function public.get_weekly_ranking() to authenticated;

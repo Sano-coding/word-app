@@ -50,6 +50,13 @@ const NAV_ITEMS: NavItem[] = [
     path: routes.friends,
     isActive: (pathname) => pathname === routes.friends || pathname.startsWith(`${routes.friends}/`),
   },
+  {
+    key: 'ranking',
+    icon: '🏆',
+    label: 'ランキング',
+    path: routes.ranking,
+    isActive: (pathname) => pathname === routes.ranking,
+  },
 ]
 
 interface SidebarProps {

@@ -90,6 +90,17 @@ export type FriendDashboard =
   | { isPublic: false }
   | { isPublic: true; tanchous: FriendDashboardTanchou[]; snapshots: MasterySnapshot[] }
 
+/** 週間ランキングの1人分（自分と、ダッシュボードを公開しているフレンド） */
+export interface RankingEntry {
+  userId: string
+  nickname: string
+  iconType: IconType
+  iconValue: string | null
+  /** 今週（日本時間の月曜始まり）新しく覚えた単語の数 */
+  newWordCount: number
+  isMe: boolean
+}
+
 export interface ProfileSearchResult {
   id: string
   nickname: string

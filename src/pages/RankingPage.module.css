@@ -1,0 +1,198 @@
+.title {
+  font-size: 1.3rem;
+  margin: 16px 0 6px;
+}
+
+.period {
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.message {
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 40px 0;
+}
+
+.myCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.myCard p {
+  margin: 0;
+}
+
+.myLabel {
+  font-size: 0.82rem;
+}
+
+.myCard .myMessage {
+  margin-top: 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.myRank {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.myRankNumber {
+  font-size: 2.75rem;
+  line-height: 1;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.friendRow {
+  cursor: pointer;
+}
+
+.myRow {
+  background: var(--color-primary-muted);
+  border-color: var(--color-primary);
+}
+
+.rank {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* 金・銀・銅。テーマカラーに関係なく同じ色にする */
+.gold {
+  background: #ffd700;
+}
+
+.silver {
+  background: #c9d6e8;
+}
+
+.bronze {
+  background: #deb887;
+}
+
+.nameBlock {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meTag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.count {
+  flex-shrink: 0;
+  font-size: 0.82rem;
+}
+
+.countNumber {
+  font-size: 1.3rem;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 10px;
+  font-size: 1.3rem;
+  color: var(--color-text-muted);
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 32px 24px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.emptyIcon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}

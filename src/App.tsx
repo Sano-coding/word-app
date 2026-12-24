@@ -16,6 +16,7 @@ import LoginPage from '@/pages/LoginPage'
 import PreSessionFilterPage from '@/pages/PreSessionFilterPage'
 import QuizSessionPage from '@/pages/QuizSessionPage'
 import QuizSummaryPage from '@/pages/QuizSummaryPage'
+import RankingPage from '@/pages/RankingPage'
 import SubmenuPage from '@/pages/SubmenuPage'
 import TanchouSelectPage from '@/pages/TanchouSelectPage'
 import TopPage from '@/pages/TopPage'
@@ -65,6 +66,7 @@ function App() {
                 <Route path={routes.friends} element={<FriendListPage />} />
                 <Route path={routes.friendRequests} element={<FriendRequestsPage />} />
                 <Route path={routePatterns.friendDashboard} element={<FriendDashboardPage />} />
+                <Route path={routes.ranking} element={<RankingPage />} />
                 <Route path={routePatterns.submenu} element={<SubmenuPage />} />
                 <Route path={routePatterns.wordList} element={<WordListPage />} />
                 <Route path={routePatterns.flashcardFilter} element={<PreSessionFilterPage mode="flashcard" />} />
