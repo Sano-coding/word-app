@@ -497,3 +497,24 @@ grant execute on function public.list_my_friendships() to authenticated;
 revoke execute on function public.record_mastery_snapshot() from public, anon, authenticated;
 revoke execute on function public.record_last_studied_at() from public, anon, authenticated;
 revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+
+-- 2026-12-24: friendships の書き込み権限を絞り、相手の承認なしでフレンドになれないようにする。
+-- 従来は、申請者が最初から status='accepted' の行を作ることも、申請された側が requester_id を
+-- 別人に書き換えることもできた。既存の行は変更しない。
+-- 判断の背景は docs/adr/0001-friendships-write-permissions.md を参照。
+drop policy if exists "friendships_insert_own" on public.friendships;
+create policy "friendships_insert_own" on public.friendships
+  for insert to authenticated
+  with check (auth.uid() = requester_id and status = 'pending' and responded_at is null);
+
+-- 承認は、申請された本人による pending → accepted の変更だけを許可する
+drop policy if exists "friendships_update_recipient" on public.friendships;
+create policy "friendships_update_recipient" on public.friendships
+  for update to authenticated
+  using (auth.uid() = recipient_id and status = 'pending')
+  with check (auth.uid() = recipient_id and status = 'accepted');
+
+-- RLSの with check は変更前の値と比べられないため、書き込める列はGRANTで制限する
+revoke insert, update on public.friendships from public, anon, authenticated;
+grant insert (requester_id, recipient_id) on public.friendships to authenticated;
+grant update (status, responded_at) on public.friendships to authenticated;
