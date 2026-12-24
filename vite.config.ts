@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -14,6 +14,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Claude Code の worktree（リポジトリの複製）にあるテストを二重に実行しない
+    exclude: [...configDefaults.exclude, '.claude/**'],
     // .env がなくても動き、テストから本番の Supabase につながらないようにダミーの値を使う
     env: {
       VITE_SUPABASE_URL: 'http://localhost:54321',
