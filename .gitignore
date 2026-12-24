@@ -27,3 +27,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code: 並行作業用の worktree（作業用コピー）
+.claude/worktrees/
