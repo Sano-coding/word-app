@@ -8,6 +8,7 @@ export const routes = {
   friends: '/friends',
   friendRequests: '/friends/requests',
   friendDashboard: (friendId: string) => `/friends/${friendId}`,
+  ranking: '/ranking',
   flashcardHub: '/flashcards',
   quizHub: '/quiz',
   submenu: (tanchouId: string) => `/tanchou/${tanchouId}`,

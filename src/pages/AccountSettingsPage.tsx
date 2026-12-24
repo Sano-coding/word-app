@@ -129,7 +129,7 @@ export default function AccountSettingsPage() {
             <span className={styles.switchTrack} aria-hidden="true" />
           </label>
           <span className={styles.subHint}>
-            ONにすると、フレンドがあなたの定着度・出題状況・単語帳の名前を見られます。単語の中身は公開されません。
+            ONにすると、フレンドがあなたの定着度・出題状況・単語帳の名前を見られ、週間ランキングにも表示されます。単語の中身は公開されません。
           </span>
         </div>
 
