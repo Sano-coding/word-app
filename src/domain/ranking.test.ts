@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatJstWeekRange, getRankingMessage, rankEntries } from './ranking'
+import { formatJstWeekRange, getRankingMessage, rankEntries, splitPodium } from './ranking'
 import type { RankingEntry } from '@/types'
 
 function entry(userId: string, newWordCount: number, isMe = false): RankingEntry {
@@ -24,6 +24,35 @@ describe('rankEntries', () => {
 
   it('空の配列を渡しても動く', () => {
     expect(rankEntries([])).toEqual([])
+  })
+})
+
+describe('splitPodium', () => {
+  const split = (entries: RankingEntry[]) => {
+    const { podium, rest } = splitPodium(rankEntries(entries))
+    return { podium: podium.map((e) => [e.userId, e.rank]), rest: rest.map((e) => [e.userId, e.rank]) }
+  }
+
+  it('上位3人を表彰台、残りをリストに分ける', () => {
+    expect(split([entry('a', 9), entry('b', 7), entry('c', 5), entry('d', 3), entry('e', 0)])).toEqual({
+      podium: [['a', 1], ['b', 2], ['c', 3]],
+      rest: [['d', 4], ['e', null]],
+    })
+  })
+
+  it('0語の人は、台が空いていても乗せない', () => {
+    expect(split([entry('a', 2), entry('b', 0)])).toEqual({ podium: [['a', 1]], rest: [['b', null]] })
+  })
+
+  it('3位が同率で乗りきらない人は、3位のままリストに回す', () => {
+    expect(split([entry('a', 9), entry('b', 7), entry('c', 5), entry('d', 5)])).toEqual({
+      podium: [['a', 1], ['b', 2], ['c', 3]],
+      rest: [['d', 3]],
+    })
+  })
+
+  it('全員が0語なら、表彰台は空になる', () => {
+    expect(split([entry('a', 0), entry('b', 0)])).toEqual({ podium: [], rest: [['a', null], ['b', null]] })
   })
 })
 

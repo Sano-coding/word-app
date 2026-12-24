@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AvatarIcon } from '@/components/account/AvatarIcon'
 import { Button } from '@/components/common/Button'
-import { formatJstWeekRange, getRankingMessage, rankEntries } from '@/domain/ranking'
+import { formatJstWeekRange, getRankingMessage, rankEntries, splitPodium } from '@/domain/ranking'
 import type { RankedEntry } from '@/domain/ranking'
 import { getWeeklyRanking } from '@/repositories/rankingRepository'
 import { routes } from '@/routes'
 import styles from './RankingPage.module.css'
 
 const MEDAL_CLASS: Record<number, string> = { 1: styles.gold, 2: styles.silver, 3: styles.bronze }
+
+/** 台の場所（左から2位・1位・3位）。同率のときは、場所と実際の順位が異なることがある */
+const PLACES = [1, 2, 3] as const
+const PLACE_CLASS: Record<number, string> = { 1: styles.placeCenter, 2: styles.placeLeft, 3: styles.placeRight }
+const STAND_CLASS: Record<number, string> = { 1: styles.stand1, 2: styles.stand2, 3: styles.stand3 }
 
 type LoadState = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; entries: RankedEntry[] }
 
@@ -37,6 +42,57 @@ function RowContent({ entry }: { entry: RankedEntry }) {
   )
 }
 
+function PodiumContent({ entry, place }: { entry: RankedEntry; place: number }) {
+  const rank = entry.rank ?? place
+  return (
+    <>
+      {entry.isMe && <span className={styles.meTag}>自分</span>}
+      <span className={entry.isMe ? styles.myAvatar : undefined}>
+        <AvatarIcon iconType={entry.iconType} iconValue={entry.iconValue} size={place === 1 ? 60 : 50} />
+      </span>
+      <span className={styles.podiumName}>{entry.nickname}</span>
+      <span className={`${styles.stand} ${STAND_CLASS[rank]} ${MEDAL_CLASS[rank]}`}>
+        <span className={styles.standRank}>{rank}位</span>
+        <span className={styles.standCount}>{entry.newWordCount}語</span>
+      </span>
+    </>
+  )
+}
+
+function Podium({ entries, onSelect }: { entries: RankedEntry[]; onSelect: (userId: string) => void }) {
+  return (
+    <ol className={styles.podium}>
+      {PLACES.map((place) => {
+        const entry = entries[place - 1]
+        return (
+          <li key={entry?.userId ?? `empty-${place}`} className={`${styles.place} ${PLACE_CLASS[place]}`}>
+            {!entry ? (
+              <div className={styles.podiumItem}>
+                <span className={styles.vacant}>まだいません</span>
+                <span className={`${styles.stand} ${STAND_CLASS[place]} ${styles.vacantStand}`}>
+                  <span className={styles.standRank}>{place}位</span>
+                </span>
+              </div>
+            ) : entry.isMe ? (
+              <div className={styles.podiumItem}>
+                <PodiumContent entry={entry} place={place} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={`${styles.podiumItem} ${styles.podiumButton}`}
+                onClick={() => onSelect(entry.userId)}
+              >
+                <PodiumContent entry={entry} place={place} />
+              </button>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 export default function RankingPage() {
   const navigate = useNavigate()
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
@@ -59,6 +115,12 @@ export default function RankingPage() {
   const entries = state.kind === 'ready' ? state.entries : []
   const me = entries.find((e) => e.isMe)
   const hasOthers = entries.some((e) => !e.isMe)
+  // フレンドがいないときは競う相手がいないので、表彰台は出さない
+  const { podium, rest } = hasOthers ? splitPodium(entries) : { podium: [], rest: entries }
+
+  function openFriend(userId: string) {
+    navigate(routes.friendDashboard(userId))
+  }
 
   return (
     <div className="page">
@@ -90,25 +152,29 @@ export default function RankingPage() {
             </section>
           )}
 
-          <ul className={styles.list}>
-            {entries.map((entry) => (
-              <li key={entry.userId}>
-                {entry.isMe ? (
-                  <div className={`${styles.row} ${styles.myRow}`}>
-                    <RowContent entry={entry} />
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    className={`${styles.row} ${styles.friendRow}`}
-                    onClick={() => navigate(routes.friendDashboard(entry.userId))}
-                  >
-                    <RowContent entry={entry} />
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+          {podium.length > 0 && <Podium entries={podium} onSelect={openFriend} />}
+
+          {rest.length > 0 && (
+            <ul className={styles.list}>
+              {rest.map((entry) => (
+                <li key={entry.userId}>
+                  {entry.isMe ? (
+                    <div className={`${styles.row} ${styles.myRow}`}>
+                      <RowContent entry={entry} />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${styles.row} ${styles.friendRow}`}
+                      onClick={() => openFriend(entry.userId)}
+                    >
+                      <RowContent entry={entry} />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
 
           {!hasOthers && (
             <section className={styles.emptyCard}>

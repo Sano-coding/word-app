@@ -15,6 +15,17 @@ export function rankEntries(entries: RankingEntry[]): RankedEntry[] {
     }))
 }
 
+const PODIUM_SIZE = 3
+
+/**
+ * 表彰台に乗せる人（1語以上の上位3人）と、下のリストに出す人に分ける。
+ * 3位が同率で4人以上いるときなど、台に乗りきらない人は同じ順位のままリストに回す。
+ */
+export function splitPodium(ranked: RankedEntry[]): { podium: RankedEntry[]; rest: RankedEntry[] } {
+  const podium = ranked.filter((e) => e.rank !== null).slice(0, PODIUM_SIZE)
+  return { podium, rest: ranked.filter((e) => !podium.includes(e)) }
+}
+
 /** 自分の順位カードに出す一言。1つ上の順位の人と並ぶまでの語数を伝える */
 export function getRankingMessage(ranked: RankedEntry[]): string {
   const me = ranked.find((e) => e.isMe)
